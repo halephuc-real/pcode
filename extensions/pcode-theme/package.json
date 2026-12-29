@@ -1,0 +1,65 @@
+{
+  "name": "theme",
+  "publisher": "pcode",
+  "author": {
+    "name": "rokartur",
+    "url": "https://github.com/rokartur"
+  },
+  "displayName": "PCode Themes",
+  "description": "Six dark themes from Better V Theme: Cursor Dark, Graphite, Glacier, Ember, Dusk and Neon Night.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "pcode": ">=1.151.0.1",
+    "vscode": "*"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "dark",
+    "Better V Theme"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "PCode Cursor Dark",
+        "id": "PCode Cursor Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/better-v-cursor-dark-theme.json"
+      },
+      {
+        "label": "PCode Graphite",
+        "id": "PCode Graphite",
+        "uiTheme": "vs-dark",
+        "path": "./themes/better-v-graphite-theme.json"
+      },
+      {
+        "label": "PCode Glacier",
+        "id": "PCode Glacier",
+        "uiTheme": "vs-dark",
+        "path": "./themes/better-v-glacier-theme.json"
+      },
+      {
+        "label": "PCode Ember",
+        "id": "PCode Ember",
+        "uiTheme": "vs-dark",
+        "path": "./themes/better-v-ember-theme.json"
+      },
+      {
+        "label": "PCode Dusk",
+        "id": "PCode Dusk",
+        "uiTheme": "vs-dark",
+        "path": "./themes/better-v-dusk-theme.json"
+      },
+      {
+        "label": "PCode Neon Night",
+        "id": "PCode Neon Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/better-v-neon-night-theme.json"
+      }
+    ]
+  }
+}
