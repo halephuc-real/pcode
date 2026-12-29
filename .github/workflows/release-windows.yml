@@ -1,0 +1,51 @@
+name: Build Windows Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone VS Code 1.151.0 upstream
+        shell: bash
+        run: git clone --depth 1 --branch 1.151.0 https://github.com/microsoft/vscode.git upstream
+      - name: Install Zig 0.17.1
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip" -OutFile zig.zip
+          Expand-Archive -Path zig.zip -DestinationPath C:\zig
+          $zigDir = (Get-ChildItem C:\zig -Directory | Select-Object -First 1).FullName
+          Add-Content -Path $env:GITHUB_PATH -Value $zigDir
+      - name: Setup Rust toolchain
+        shell: pwsh
+        run: |
+          Push-Location native
+          rustup show
+          Pop-Location
+      - name: Build pcode.exe
+        shell: pwsh
+        run: |
+          Push-Location native
+          cargo build --release -p app
+          Pop-Location
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pcode-win32-x64
+          path: native/target/release/pcode.exe
+      - name: Publish Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v1.151.0-pcode"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag native/target/release/pcode.exe --title "PCode $tag" --notes "Windows x64 release build"
+          } else {
+            gh release upload $tag native/target/release/pcode.exe --clobber
+          }
