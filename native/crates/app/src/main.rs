@@ -7,6 +7,7 @@
 
 #[cfg_attr(not(test), expect(dead_code, reason = "the code action menu of milestone 13 is its first desktop caller"))]
 mod action_list;
+mod agent;
 mod app_icon;
 mod accessibility_signals;
 mod anything_quick_access;

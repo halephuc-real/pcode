@@ -48,6 +48,7 @@ pub enum InputId {
     DebugView,
     BreakpointWidget,
     DebugConsole,
+    AgentPrompt,
     TerminalFind,
     NotebookFind,
     NotebookReplace,
@@ -63,7 +64,7 @@ pub enum InputId {
     Dialog(usize),
 }
 
-const INPUTS: [InputId; 32] = [
+const INPUTS: [InputId; 33] = [
     InputId::QuickInput,
     InputId::Explorer,
     InputId::ExplorerFind,
@@ -85,6 +86,7 @@ const INPUTS: [InputId; 32] = [
     InputId::DebugView,
     InputId::BreakpointWidget,
     InputId::DebugConsole,
+    InputId::AgentPrompt,
     InputId::TerminalFind,
     InputId::NotebookFind,
     InputId::NotebookReplace,
@@ -375,6 +377,7 @@ impl Workbench {
             InputId::TestingFilter => &self.testing_view.filter.view,
             InputId::DebugConsoleFilter => &self.debug_console.filter_view,
             InputId::DebugConsole => &self.debug_console.input_view,
+            InputId::AgentPrompt => &self.agent.prompt_view,
             InputId::TerminalFind => &self.terminal_view.find.view,
             InputId::NotebookFind => &self.notebook_views.find.find_view,
             InputId::NotebookReplace => &self.notebook_views.find.replace_view,
@@ -418,6 +421,7 @@ impl Workbench {
             InputId::TestingFilter => &mut self.testing_view.filter.view,
             InputId::DebugConsoleFilter => &mut self.debug_console.filter_view,
             InputId::DebugConsole => &mut self.debug_console.input_view,
+            InputId::AgentPrompt => &mut self.agent.prompt_view,
             InputId::TerminalFind => &mut self.terminal_view.find.view,
             InputId::NotebookFind => &mut self.notebook_views.find.find_view,
             InputId::NotebookReplace => &mut self.notebook_views.find.replace_view,
@@ -461,6 +465,7 @@ impl Workbench {
             InputId::TestingFilter => &self.testing_view.filter.focus,
             InputId::DebugConsoleFilter => &self.debug_console.filter_focus,
             InputId::DebugConsole => &self.debug_console.input_focus,
+            InputId::AgentPrompt => &self.agent.prompt_focus,
             InputId::TerminalFind => &self.terminal_view.find.focus,
             InputId::NotebookFind => &self.notebook_views.find.find_focus,
             InputId::NotebookReplace => &self.notebook_views.find.replace_focus,
@@ -501,6 +506,7 @@ impl Workbench {
             InputId::TestingFilter => Some(&self.testing_view.filter.input),
             InputId::DebugConsoleFilter => Some(&self.debug_console.filter),
             InputId::DebugConsole => Some(&self.debug_console.input),
+            InputId::AgentPrompt => Some(&self.agent.prompt),
             InputId::TerminalFind => Some(&self.terminal_view.find.input),
             InputId::NotebookFind => Some(&self.notebook_views.find.find_input),
             InputId::NotebookReplace => Some(&self.notebook_views.find.replace_input),
@@ -641,6 +647,11 @@ impl Workbench {
             }
             InputId::DebugConsole => {
                 self.edit_debug_console_input(edit, cx);
+                Outcome::done()
+            }
+            InputId::AgentPrompt => {
+                edit(&mut self.agent.prompt);
+                self.notify_parts(&[super::part_view::CachedPart::Grid(super::layout::Part::AuxiliaryBar)], cx);
                 Outcome::done()
             }
             InputId::TerminalFind => {
@@ -1097,6 +1108,7 @@ impl Workbench {
                 InputId::TestingFilter => "testing-filter-text".into(),
                 InputId::DebugConsoleFilter => "debug-console-filter-text".into(),
                 InputId::DebugConsole => "debug-console-input-text".into(),
+                InputId::AgentPrompt => "agent-prompt-text".into(),
                 InputId::TerminalFind => "terminal-find-text".into(),
                 InputId::NotebookFind => "notebook-find-text".into(),
                 InputId::NotebookReplace => "notebook-replace-text".into(),

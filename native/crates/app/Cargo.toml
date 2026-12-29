@@ -15,6 +15,7 @@ workspace = true
 ghostty_vt = { path = "../ghostty_vt" }
 libc = "0.2"
 anyhow.workspace = true
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 config = { path = "../config" }

@@ -174,6 +174,7 @@ mod part_grid;
 mod part_view;
 mod zen_mode;
 mod activity;
+mod agent_view;
 mod editor_progress;
 mod centered_layout;
 pub mod output_actions;
@@ -708,6 +709,7 @@ pub struct Workbench {
     pub debug: debug_service::DebugService,
     debug_view: debug_view::DebugView,
     debug_console: debug_console::DebugConsole,
+    agent: agent_view::AgentViewState,
     problems: problems_view::ProblemsView,
     problems_quick_fixes: problems_quick_fix::ProblemsQuickFixes,
     /// scrollLocking.ts `paneInitialScrollTop`: each visible code editor's model id and its scroll position when tracked.
@@ -1144,6 +1146,7 @@ impl Workbench {
             debug: Default::default(),
             debug_view: debug_view::DebugView::new(cx),
             debug_console: debug_console::DebugConsole::new(cx),
+            agent: agent_view::AgentViewState::new(cx),
             problems: problems_view::ProblemsView::new(cx),
             problems_quick_fixes: Default::default(),
             locked_scroll_panes: Vec::new(),
@@ -1277,6 +1280,7 @@ impl Workbench {
         workbench.register_problems_panel_view();
         workbench.register_output_panel_view();
         workbench.register_debug_console_panel_view();
+        workbench.register_agent_panel_view();
         workbench.register_test_results_panel_view();
         workbench.register_terminal_panel_view();
         // mainThreadComments.ts registers the Comments container at order 10, after the others.
@@ -1322,6 +1326,7 @@ impl Workbench {
         workbench.register_auxiliary_window_commands();
         workbench.register_debug_commands();
         workbench.register_debug_console_commands();
+        workbench.register_agent_commands();
         workbench.register_repl_suggest_commands();
         workbench.register_breakpoint_widget_commands();
         workbench.register_testing_commands();
