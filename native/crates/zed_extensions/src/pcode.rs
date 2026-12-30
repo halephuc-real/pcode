@@ -13,17 +13,7 @@ use serde_json::Value;
 use wasmtime::component::{Component, Linker};
 use wasmtime::{Store, StoreLimits, StoreLimitsBuilder, UpdateDeadline};
 
-wasmtime::component::bindgen!({
-    inline: "
-        package pcode:extension@1.0.0;
-        interface commands {
-            invoke: func(index: u32) -> u32;
-        }
-        world extension {
-            export commands;
-        }
-    "
-});
+wasmtime::component::bindgen!({ path: "pcode_wit" });
 
 /// A declaration is the only way to register a command. An invalid
 /// executable declaration never selects a different runtime.

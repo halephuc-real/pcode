@@ -1,0 +1,9 @@
+package pcode:extension@1.0.0;
+
+interface commands {
+    invoke: func(index: u32) -> u32;
+}
+
+world extension {
+    export commands;
+}
