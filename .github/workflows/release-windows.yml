@@ -10,9 +10,24 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable pnpm
+        shell: pwsh
+        run: corepack enable
       - name: Clone VS Code 1.151.0 upstream
         shell: bash
         run: git clone --depth 1 --branch 1.151.0 https://github.com/microsoft/vscode.git upstream
+      - name: Install upstream dependencies
+        shell: pwsh
+        run: |
+          Push-Location upstream
+          pnpm install --frozen-lockfile
+          Pop-Location
       - name: Install Zig 0.17.1
         shell: pwsh
         run: |
@@ -26,26 +41,33 @@ jobs:
           Push-Location native
           rustup show
           Pop-Location
+      - name: Build extension host
+        shell: bash
+        run: bun port/tools/build/build-exthost
       - name: Build pcode.exe
         shell: pwsh
         run: |
           Push-Location native
           cargo build --release -p app
           Pop-Location
+      - name: Package Windows release
+        shell: bash
+        run: bun port/tools/windows/package-windows
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: pcode-win32-x64
-          path: native/target/release/pcode.exe
+          path: native/target/PCode-*-win32-x64.zip
       - name: Publish Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          $zip = (Get-Item native/target/PCode-*-win32-x64.zip | Select-Object -First 1).FullName
           $tag = "v1.151.0-pcode"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag native/target/release/pcode.exe --title "PCode $tag" --notes "Windows x64 release build"
+            gh release create $tag $zip --title "PCode $tag" --notes "Windows x64 packaged release"
           } else {
-            gh release upload $tag native/target/release/pcode.exe --clobber
+            gh release upload $tag $zip --clobber
           }
