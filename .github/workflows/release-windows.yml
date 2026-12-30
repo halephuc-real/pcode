@@ -53,21 +53,39 @@ jobs:
       - name: Package Windows release
         shell: bash
         run: bun port/tools/windows/package-windows
+      - name: Build Windows User Setup (.exe installer)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            $inno = "C:\Program Files (x86)\Inno Setup 6"
+            if (Test-Path "$inno\iscc.exe") {
+              Add-Content -Path $env:GITHUB_PATH -Value $inno
+              $env:PATH = "$inno;$env:PATH"
+            } else {
+              choco install innosetup -y --no-progress
+              Add-Content -Path $env:GITHUB_PATH -Value $inno
+              $env:PATH = "$inno;$env:PATH"
+            }
+          }
+          bun port/tools/windows/user-setup
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: pcode-win32-x64
-          path: native/target/PCode-*-win32-x64.zip
+          path: |
+            native/target/PCodeUserSetup-x64-*.exe
+            native/target/PCode-*-win32-x64.zip
       - name: Publish Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          $setup = (Get-Item native/target/PCodeUserSetup-x64-*.exe | Select-Object -First 1).FullName
           $zip = (Get-Item native/target/PCode-*-win32-x64.zip | Select-Object -First 1).FullName
           $tag = "v1.151.0-pcode"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag $zip --title "PCode $tag" --notes "Windows x64 packaged release"
+            gh release create $tag $setup $zip --title "PCode $tag" --notes "Windows x64 installer and portable zip"
           } else {
-            gh release upload $tag $zip --clobber
+            gh release upload $tag $setup $zip --clobber
           }
