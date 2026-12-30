@@ -80,10 +80,11 @@ fn stream_openai(
     if model.supports_effort {
         body["reasoning_effort"] = json!(effort.api_value());
     }
+    let payload = serde_json::to_string(&body).map_err(|e| e.to_string())?;
     let resp = ureq::post("https://api.openai.com/v1/chat/completions")
         .header("Authorization", &format!("Bearer {api_key}"))
         .header("Content-Type", "application/json")
-        .send_json(&body)
+        .send(&payload)
         .map_err(|e| e.to_string())?;
     let mut pending_calls: BTreeMap<usize, (String, String, String)> = BTreeMap::new();
     read_sse(resp.into_body().into_reader(), cancel, |data| {
@@ -189,11 +190,12 @@ fn stream_anthropic(
         body["thinking"] = json!({ "type": "enabled", "budget_tokens": budget });
         body["max_tokens"] = json!(budget + 8192);
     }
+    let payload = serde_json::to_string(&body).map_err(|e| e.to_string())?;
     let resp = ureq::post("https://api.anthropic.com/v1/messages")
         .header("x-api-key", api_key)
         .header("anthropic-version", "2023-06-01")
         .header("Content-Type", "application/json")
-        .send_json(&body)
+        .send(&payload)
         .map_err(|e| e.to_string())?;
     let mut input_tokens = 0usize;
     let mut pending_calls: BTreeMap<usize, (String, String, String)> = BTreeMap::new();
@@ -305,9 +307,10 @@ fn stream_gemini(
         body["generationConfig"] = json!({ "thinkingConfig": { "thinkingBudget": budget } });
     }
     let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{}:streamGenerateContent?alt=sse&key={}", model.id, api_key);
+    let payload = serde_json::to_string(&body).map_err(|e| e.to_string())?;
     let resp = ureq::post(&url)
         .header("Content-Type", "application/json")
-        .send_json(&body)
+        .send(&payload)
         .map_err(|e| e.to_string())?;
     let mut calls = Vec::new();
     read_sse(resp.into_body().into_reader(), cancel, |data| {

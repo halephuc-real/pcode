@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
-use gpui::{AnyElement, Context, Div, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, ParentElement, ScrollHandle, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px};
+use gpui::{AnyElement, Context, Div, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, ParentElement, ScrollHandle, Styled, Window, div, prelude::FluentBuilder, px};
 use super::Workbench;
 use super::input_box_view::{InputId, InputLook, InputView};
 use super::layout::Part;
@@ -633,7 +633,7 @@ impl Workbench {
                         .into_any_element(),
                     Role::Assistant => {
                         let text = if msg.text.is_empty() && self.agent.model.streaming { "..." } else { &msg.text };
-                        let blocks = parse(&MarkdownString { value: text.to_owned(), ..Default::default() });
+                        let blocks = parse(&MarkdownString { value: text, is_trusted: &serde_json::Value::Bool(false), support_theme_icons: false, support_html: false });
                         self.markdown_blocks(&format!("agent-msg-{index}"), &blocks, md_style, "", cx).into_any_element()
                     }
                     Role::Tool => {
@@ -743,7 +743,7 @@ impl Workbench {
                     workbench.submit_agent_prompt(cx);
                 }
             }))
-            .child(div().min_h(px(38.)).max_h(px(120.)).child(self.input_text(InputId::AgentPrompt, InputLook { password: false, placeholder: Some("Ask or /plan ..."), focused }, cx)))
+            .child(div().min_h(px(38.)).max_h(px(120.)).child(self.input_text(InputId::AgentPrompt, InputLook { password: false, placeholder: Some("Ask or /plan ...".to_owned()), focused }, cx)))
             .child(
                 div()
                     .flex()
