@@ -50,6 +50,9 @@ jobs:
         run: |
           Push-Location native
           cargo build --release -p app
+          if ($LASTEXITCODE -ne 0) {
+            cargo build --release -p app
+          }
           Pop-Location
       - name: Package Windows release
         shell: bash
