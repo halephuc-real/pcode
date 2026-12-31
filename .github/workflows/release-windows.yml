@@ -27,7 +27,7 @@ jobs:
         run: |
           Push-Location upstream
           pnpm install --frozen-lockfile
-          npm run compile-extensions
+          node --max-old-space-size=8192 ./node_modules/gulp/bin/gulp.js compile-extensions
           Pop-Location
       - name: Install Zig 0.17.1
         shell: pwsh
