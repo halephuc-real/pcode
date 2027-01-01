@@ -49,10 +49,12 @@ jobs:
         shell: pwsh
         run: |
           Push-Location native
-          cargo build --release -p app
+          cargo build --release -p ghostty_vt -j 2
           if ($LASTEXITCODE -ne 0) {
-            cargo build --release -p app
+            Remove-Item -Recurse -Force "$env:LOCALAPPDATA\zig" -ErrorAction SilentlyContinue
+            cargo build --release -p ghostty_vt -j 1
           }
+          cargo build --release -p app
           Pop-Location
       - name: Package Windows release
         shell: bash
